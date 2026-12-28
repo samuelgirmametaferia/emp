@@ -1,0 +1,28 @@
+-2 -1 | reverse order
+-2 got 1 -1 | bail with a value
+-1 got 2 -2 | pass a value
+eat -3 after | moved into a call
+-4 after | consumed early
+-5 replaced -6 | assignment ends the old value
+eat -7 joined | moved on one path
+-8 joined | kept on the other path
+body -0 -1 body -2 | next round
+body -0 -1 | leave the loop
+open -10 -9 | taken apart
+-12 half -11 | rest ends at once
+in 13 -13 out | moved by match
+see 14 out -14 | seen by match
+empty 0 -15 -16 | list
+3 -20 -21 -22 | collected
+true -24 | boxed
+25 -25 | captured
+-26 second first | clean-up order
+-50 -60 Err("no") | error passed on
+-28 block -27 | out of a block
+hoisted 29 -29 | hoisted
+-30 dropped | never named
+-31 -32 removed | map
+33-33  later | read once
+-35 kept 34 -34 | tuple
+took 36 -36 done | moved out of a voidable
+w41 -41 w40 -40 | while let

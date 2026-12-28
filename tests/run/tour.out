@@ -1,0 +1,17 @@
+6765
+Point { x: 4.0, y: 6.5 }
+Circle(2.0) 12.56636
+Rect { w: 2.0, h: 3.0 } 6.0
+Empty 0.0
+Ok(10) Err("division by zero")
+[1, 3, 5, 7, 9] sum 25 5 true
+[1, 9, 25, 49, 81]
+[0, 2, 4, 6, 8]
+Node { val: 1, next: Node { val: 2, next: nen } }
+["the", "quick", "brown", "fox"]
+["a", "b", "c"] 3
+moved
+drop 1
+drop 2
+-42 3.25 hi|
+bye

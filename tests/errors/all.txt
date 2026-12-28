@@ -1,0 +1,290 @@
+### E047 write while borrowed
+fn main() { lt mut a = 1; lt r = &a; a = 2; println!("{r}"); }
+### E047 append while a view is held
+fn main() { lt mut xs = [1, 2]; lt r = &xs[0]; xs.append(3); println!("{r}"); }
+### E046 two exclusive references
+fn main() { lt mut a = 1; lt p = &mut a; lt q = &mut a; *p = 2; }
+### E040 reference outlives its target
+fn main() { lt x = 1; lt mut r = &x; { lt y = 2; r = &y; } println!("{r}"); }
+### E040 returning a reference to a local
+fn f(a: &i32): &i32 { lt b = 1; !&b; }
+fn main() { lt a = 1; println!("{f(&a)}"); }
+### E040 returning a reference with no lender
+fn f(): &i32 { lt b = 1; !&b; }
+fn main() { }
+### E040 ambiguous lender
+fn f(a: &i32, b: &i32): &i32 { !a; }
+fn main() { }
+### E040 returned from the wrong parameter
+fn f(a: &i32, b: &i32): &i32 from a { !b; }
+fn main() { }
+### E091 use after move
+fn main() { lt a = "hi"; lt b = #a; println!("{a}"); }
+### E091 moved on one branch
+fn main() { lt a = "hi"; lt n = 1; if (n == 1) { lt b = #a; } println!("{a}"); }
+### E091 moved in a loop
+fn main() { lt a = "hi"; for i in 0..2 { lt b = #a; } }
+### E090 moved while borrowed
+fn main() { lt a = "hi"; lt r = &a; lt b = #a; println!("{r}"); }
+### E050 consumed while borrowed
+fn main() { lt a = "hi"; lt r = &a; $a; println!("{r}"); }
+### E052 use after consume
+fn main() { lt a = "hi"; $a; println!("{a}"); }
+### E031 child scope writes
+fn main() { lt a = 1; { a = 2; } }
+### E032 mut in a child scope
+fn main() { lt a = 1; { mut a; a = 2; } }
+### E030 constant
+fn main() { lt const a = 1; a = 2; }
+### E102 read-only parameter
+fn f(a: i32) { a = 2; }
+fn main() { f(1); }
+### E045 borrow without mut
+fn main() { lt a = 1; lt r = &mut a; *r = 2; }
+### E045 write through a shared reference
+fn main() { lt a = 1; lt r = &a; *r = 2; }
+### E100 types differ
+fn main() { lt a: i32 = "x"; }
+### E421 narrowing
+fn main() { lt a: i64 = 1; lt b: i32 = a; }
+### E512 too large
+fn main() { lt a: u8 = 256; }
+### E022 maybe nen
+fn main() { lt a: ?i32 = 1; println!("{a + 1}"); }
+### E305 match misses a variant
+enum E { A, B }
+fn main() { lt e = E::A; match (e) { E::A -> println!("a") } }
+### E306 arm never matches
+fn main() { lt n = 1; match (n) { _ -> println!("a"), 1 -> println!("b") } }
+### E305 nested gap
+enum E { A(bool), B }
+fn main() { lt e = E::B; match (e) { E::A(true) -> println!("a"), E::B -> println!("b") } }
+### E020 bail in a declaration
+fn main() { lt !!a = 1; }
+### E022 code after a bail
+fn f(): i32 { !!1; println!("x"); }
+fn main() { }
+### E021 declared twice
+fn main() { lt a = 1; lt a = 2; }
+### E021 hoisted onto an existing name
+fn main() { lt a = 1; { lt b = 1; { lt a2 = 1; !b; } } { lt !a = 3; } }
+### E101 path without a value
+fn f(n: i32): i32 { if (n > 0) { !1; } }
+fn main() { }
+### E310 two values
+fn f(): i32 { !1; !2; }
+fn main() { }
+### E312 too many levels
+fn main() { { %9!!; } }
+### E505 bail outside a loop
+fn main() { %loop!!; }
+### E040 stored in a longer-lived list
+fn main() { lt mut xs: []&i32 = []; { lt a = 1; xs.append(&a); } println!("{xs}"); }
+### E040 stored through a parameter
+struct H { r: &i32 }
+fn f(h: &mut H) { lt a = 1; h.r = &a; }
+fn main() { }
+### E040 stored across parameters
+struct H { r: &i32 }
+fn f(h: &mut H, a: &i32) { h.r = a; }
+fn main() { }
+### E040 temporary
+fn name(): string { !"x"; }
+fn main() { lt r = &name(); println!("{r}"); }
+### E080 alias to a dead variable
+fn main() { lt mut a = 1; lt p = &mut@ a; $a; *p = 3; }
+### E080 alias into a list
+fn main() { lt mut xs = [1]; lt p = &mut@ xs[0]; }
+### E046 text through an alias
+fn main() { lt mut s = "a"; lt p = &mut@ s; *p = "b"; }
+### E046 reference through an alias
+fn main() { lt mut s = "a"; lt p = &mut@ s; lt r = &*p; println!("{r}"); }
+### E631 copying a value with a destructor
+struct F { n: i32 }
+bind F { $ { println!("x"); } }
+fn main() { lt a = F { n: 1 }; lt b = a; }
+### E092 moving a field out
+struct P { a: string, b: string }
+fn main() { lt p = P { a: "x", b: "y" }; lt q = #p.a; }
+### E092 moving out of a reference
+fn f(a: &string): string { !#*a; }
+fn main() { }
+### E071 isolated
+fn main() { lt ~a = 1; lt r = &a; }
+### E052 read twice
+fn main() { lt $a = 1; lt b = a; lt c = a; }
+### E320 ignored failure
+fn f(): Result<i32, string> { !Result::Ok(1); }
+fn main() { f(); }
+### E321 passing an error out of main
+fn f(): Result<i32, string> { !Result::Ok(1); }
+fn main() { lt a = f()?!!; }
+### E081 bail from a clean-up block
+fn main() { $ { %fn!!; } }
+### E107 missing capture
+fn main() { lt a = 1; lt f = || (x: i32) -> x + a; println!("{f(1)}"); }
+### E047 change a captured reference's source
+fn main() { lt mut a = 1; lt f = |[&a]| (x: i32) -> x + a; a = 2; println!("{f(1)}"); }
+### E047 change a list while going through it
+fn main() { lt mut xs = [1, 2]; for x in &xs { xs.append(3); } }
+### E047 a view from a function freezes its source
+fn head(xs: &[]i32): &i32 { !&xs[0]; }
+fn main() { lt mut xs = [1]; lt r = head(&xs); xs.clear(); println!("{r}"); }
+### E203 missing contract
+struct K { a: i32 }
+fn main() { lt mut m: Map<K, i32> = Map::new(); m.set(K { a: 1 }, 1); }
+### E203 incomplete bind
+contract C { fn f(self: &Self); }
+struct K { a: i32 }
+bind K to C { }
+fn main() { }
+### E212 no such field
+struct K { a: i32 }
+fn main() { lt k = K { a: 1 }; println!("{k.b}"); }
+### E033 unknown name
+fn main() { println!("{nope}"); }
+### E036 constant index outside
+fn main() { lt a = ~[1, 2]; println!("{a[2]}"); }
+### E018 a type inside itself
+struct N { n: ?N }
+fn main() { lt a: ?N = nen; }
+### E530 separate types
+strict type Metres = f64;
+strict type Feet = f64;
+fn main() { lt a = 1.0 as Metres; lt b = 1.0 as Feet; lt c = a + b; }
+### E037 unused value
+fn main() { lt a = 1; a + 1; }
+### E410 foreign call
+extern "C" { fn abs(n: i32): i32; }
+fn main() { println!("{abs(1)}"); }
+### E510 must be consumed
+fn main() { lt must_consume a = 1; }
+### E421 mixed arithmetic
+fn main() { lt a: i64 = 1; lt b: i32 = 1; println!("{a + b}"); }
+### E040 pattern reference escapes
+enum S { T(string), N }
+fn main() { lt mut r: ?&string = nen; { lt s = S::T("a"); match (s) { S::T(t) -> { r = t; }, S::N -> {} } } println!("{r}"); }
+### E047 swap a value under a match
+enum S { T(string), N }
+fn main() { lt mut s = S::T("a"); match (s) { S::T(t) -> { s = S::N; println!("{t}"); }, S::N -> {} } }
+### E047 loop carried borrow
+fn main() { lt mut a = 1; lt b = 5; lt mut r = &b; for i in 0..3 { a = i; r = &a; } println!("{r}"); }
+### E040 closure outlives capture
+fn main() { lt mut fs = [|| (x: i32): i32 -> x]; lt g = { lt a = 1; !|[&a]| (x: i32) -> x + a; }; println!("{g(1)}"); }
+### E040 struct holding a view leaves the function
+struct V { s: &[char] }
+fn f(): V { lt s = "abc"; !V { s: &s }; }
+fn main() { }
+### E040 destructor could see a dead value
+struct D { r: &i32 }
+bind D { $ { println!("{self.r}"); } }
+fn main() { lt mut z = 0; lt mut d = D { r: &z }; lt a = 1; d.r = &a; }
+### E046 index expression replaces the list
+fn kill(xs: &mut [][]i32): i32 { xs.clear(); !0; }
+fn main() { lt mut xs = [[1, 2]]; println!("{xs[0][kill(&mut xs)]}"); }
+### E046 argument replaces the receiver
+fn kill(xs: &mut [][]i32): i32 { xs.clear(); !0; }
+fn main() { lt mut xs = [[1, 2]]; xs[0].append(kill(&mut xs)); }
+### E046 slice bounds replace the list
+fn kill(xs: &mut [][]i32): i32 { xs.clear(); !0; }
+fn main() { lt mut xs = [[1, 2]]; lt v = &xs[0][kill(&mut xs)..]; println!("{v}"); }
+### E040 store a reference through a reference to a reference
+fn f(a: &mut &i32, b: &i32) { *a = b; }
+fn main() { }
+### E040 append a reference through a parameter
+fn f(a: &mut []&i32, b: &i32) { a.append(b); }
+fn main() { }
+### E040 collected references
+fn main() { lt rs = for i in 0..3 { lt a = i; !&a; }; println!("{rs}"); }
+### E040 hoisted reference
+fn main() { { lt y = 1; lt !r = &y; } println!("{r}"); }
+### E090 move beside a borrow in one call
+fn f(a: &string, b: #string) { }
+fn main() { lt a = "x"; f(&a, #a); }
+### E091 borrow beside a move in one call
+fn f(b: #string, a: &string) { }
+fn main() { lt a = "x"; f(#a, &a); }
+### E046 the same value twice in one call
+fn f(a: &mut i32, b: &i32) { }
+fn main() { lt mut a = 1; f(&mut a, &a); }
+### E091 clean-up uses a moved value
+fn main() { lt a = "x"; $ { println!("{a}"); } lt b = #a; }
+### E047 replace self while matching it
+enum S { T(string), N }
+bind S { fn f(self: &mut Self) { match (*self) { S::T(t) -> { *self = S::N; println!("{t}"); }, S::N -> {} } } }
+fn main() { }
+### E046 map changes while a value is held
+fn main() { lt mut m: Map<i32, string> = Map::new(); m.set(1, "a"); lt k = 1; lt v = m.get(&k); m.set(2, "b"); println!("{v}"); }
+### E080 alias inside a voidable
+fn main() { lt mut x: ?i32 = 1; if (x != nen) { lt p = &mut@ x; } }
+### E080 alias to a moved struct
+struct P { n: i32, s: string }
+fn main() { lt mut p = P { n: 1, s: "x" }; lt a = &mut@ p.n; lt q = #p; *a = 2; }
+### E040 view of a temporary list
+fn make(): []i32 { ![1, 2]; }
+fn main() { lt v = &make()[0..1]; println!("{v}"); }
+### E022 narrowing ends when it is assigned
+fn main() { lt mut x: ?i32 = 1; if (x != nen) { x = nen; lt y = x + 1; } }
+### E022 narrowing does not survive a loop
+fn main() { lt mut x: ?i32 = 1; if (x != nen) { for i in 0..2 { lt y = x + 1; x = nen; } } }
+### E046 exclusive reference copied into two places
+struct H { r: &mut i32 }
+fn main() { lt mut a = 1; lt h = H { r: &mut a }; lt g = h; }
+### E047 read under an exclusive loan held by a struct
+struct H { r: &mut i32 }
+fn main() { lt mut a = 1; lt h = H { r: &mut a }; println!("{a}"); *h.r = 2; }
+### E091 refill inside a loop after a move before it
+fn eat(xs: #[]i32) {}
+fn main() { lt mut a = [1]; eat(#a); for i in 0..3 { a = [i]; } }
+### E091 a clean-up block cannot refill a moved variable
+fn eat(xs: #[]i32) {}
+fn main() { lt mut a = [1]; $ { a = [2]; } eat(#a); }
+### E031 refill needs mut from an inner scope
+fn eat(xs: #[]i32) {}
+fn main() { lt a = [1]; eat(#a); { a = [2]; } }
+### E120 a chaos function cannot change its caller's data
+chaos fn f(xs: &mut [i32]): i32 { xs[0] = 1; !1; }
+fn main() { lt mut a = [1]; println!("{f(&mut a)}"); }
+### E121 a chaos function needs a result that can be compared
+chaos fn f(n: i32): string { !format!("{n}"); }
+fn main() { println!("{f(1)}"); }
+### E121 a chaos function needs a result type
+chaos fn f(n: i32) { !n; }
+fn main() { f(1); }
+### E122 a chaos function cannot print
+chaos fn f(n: i32): i32 { println!("{n}"); !n; }
+fn main() { println!("{f(1)}"); }
+### E122 nor call something that prints
+fn loud(n: i32) { println!("{n}"); }
+chaos fn f(n: i32): i32 { loud(n); !n; }
+fn main() { println!("{f(1)}"); }
+### E014 let
+fn main() { let a = 3; }
+### E014 and
+fn main() { lt a = 2; if (a > 1 and a < 5) { } }
+### E014 not
+fn main() { lt a = 1; if (not a == 2) { } }
+### E014 elif
+fn main() { lt a = 1; if (a == 1) { } elif (a == 2) { } }
+### E014 a three-part for
+fn main() { for (lt i = 0; i < 3; i = i + 1) { } }
+### E014 plus plus
+fn main() { lt mut a = 1; a++; }
+### E014 minus minus
+fn main() { lt mut a = 1; a--; }
+### E014 a conditional operator
+fn main() { lt a = 2 > 1 ? 5 : 6; }
+### E014 a result type after an arrow
+fn f(a: i32) -> i32 { !a; }
+fn main() { }
+### E003 text in single quotes
+fn main() { println!('hello'); }
+### E037 a value with no marker at the end of a block
+fn f(a: i32): i32 { a }
+fn main() { }
+### E033 a name spelled wrong
+fn main() { lt total = 3; println!("{totl}"); }
+### E033 len as a function
+fn main() { lt a = [1]; println!("{len(a)}"); }
+### E212 length as a field
+fn main() { lt a = [1]; println!("{a.length}"); }
