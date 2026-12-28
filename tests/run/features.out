@@ -1,0 +1,25 @@
+A B C
+2 nen
+clean 1
+small clean 5
+big
+13.0 area 4.0 [[2.0], [3.0]]
+0 1 2 
+popped b
+popped a
+14 Add(Num(2), Mul(Num(3), Num(4)))
+42
+6 6
+(6, 7)
+111 5
+1 two
+[1, 2, 3] 3 [2, 3, 4]
+hoisted
+[[0, 0, 0], [0, 0, 7], [0, 0, 0]]
+["apple", "fig", "pear"] true
+xy
+true
+pear
+4 44 -3 -1 0.3333333333333333 1e21 0.30000000000000004
+<x><y><><z>
+x,y,,zx,y,,z
